@@ -1,0 +1,1134 @@
+---
+title: "Storm Pulse Routing in the South Fork Gualala River Watershed"
+subtitle: "A Reproducible GIS and Hydrological Analysis of the January 2023 Storm Event"
+author: "Morgan Zamora"
+date: "2026-12-10"
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 3
+    toc-location: left
+    number-sections: true
+    code-fold: true
+    embed-resources: true
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+**San Diego State University**
+
+Department of Geography
+
+GEOG 576 | Fall 2026 | Final Project
+
+# Abstract
+
+This project investigates storm pulse propagation through
+a synthetic stream network in the South Fork Gualala
+River watershed in northern California. Geographic
+information systems (GIS) and hydrological analysis
+were integrated using ArcGIS Pro and RStudio to
+characterize watershed drainage, stream network
+connectivity, precipitation, and observed discharge.
+
+The January 2023 precipitation event was selected
+for analysis, with a total precipitation depth of
+26.55 inches and an estimated direct runoff ratio
+of 43.37%.
+
+The synthetic stream network contains 18,236 reaches
+with a combined length of approximately 2,775.93 km.
+A simplified one-dimensional routing model was
+developed using connected stream lengths and an
+assumed effective routing velocity of 2 m/s.
+
+The resulting visualization synchronizes modeled
+storm pulse propagation with observed hourly
+precipitation and stream discharge during a selected
+48-hour period from January 8 to January 10, 2023.
+
+The model provides an illustrative representation
+of downstream signal propagation rather than a
+calibrated hydraulic simulation.
+
+# Introduction
+
+Understanding the relationship between precipitation,
+watershed characteristics, and stream discharge is
+important for interpreting hydrological responses
+to storm events.
+
+GIS-based stream networks provide a spatial framework
+for examining how hydrological signals propagate
+through connected drainage systems.
+
+This project integrates terrain-derived stream
+network analysis, historical precipitation records,
+observed stream discharge, and a simplified
+length-based routing model to visualize the
+hydrological response of the South Fork Gualala
+River watershed.
+
+## Project objectives
+
+- Delineate and characterize the study watershed.
+- Identify and analyze the largest complete
+  precipitation event.
+- Calculate effective precipitation.
+- Characterize stream reach length, Strahler
+  stream order, and slope.
+- Evaluate stream network connectivity.
+- Calculate connected flow-path distances and
+  modeled travel times.
+- Develop a synchronized storm pulse animation.
+- Document and publish a reproducible scientific
+  workflow.
+
+# Study Area
+
+The study area is the South Fork Gualala River
+watershed in northern California. The watershed
+was delineated using digital elevation model
+data and the location of USGS streamgage
+11467510.
+
+Hourly precipitation observations from the
+California Data Exchange Center (CDEC) Venado
+station were used as a proxy for watershed
+precipitation.
+
+![South Fork Gualala River watershed and synthetic stream network, classified by Strahler stream order.](../Outputs/Gualala_Stream_Network.png){#fig-watershed width=100%}
+
+# Data Sources
+
+| Dataset | Source | Application |
+|---|---|---|
+| Digital elevation model | USGS | Terrain and drainage analysis |
+| Watershed boundary | ArcGIS Pro | Study area delineation |
+| Synthetic stream network | ArcGIS Pro | Network routing |
+| Hourly precipitation | CDEC Venado | Storm identification |
+| Stream discharge | USGS 11467510 | Observed hydrological response |
+| Historical storm calculations | RStudio | Event selection and runoff analysis |
+
+# Methodology
+
+## Watershed delineation and GIS processing
+
+ArcGIS Pro was used to delineate the South Fork Gualala River watershed and generate a synthetic stream network from digital elevation model (DEM) data.
+
+Terrain preprocessing included depression filling, flow direction calculation, and flow accumulation analysis. The watershed outlet was established by snapping the pour point to the drainage network near USGS streamgage 11467510.
+
+The resulting stream network was divided into individual reaches and classified using the Strahler stream ordering system. Stream reach attributes included unique reach identifiers, upstream and downstream node identifiers, reach length, upstream elevation, downstream elevation, and channel slope.
+
+The spatial datasets and associated attribute tables were exported from ArcGIS Pro and imported into RStudio for subsequent analysis.
+
+## Stream reach characterization
+
+Individual stream reaches were characterized using three primary geomorphological variables:
+
+- Reach length (m)
+- Strahler stream order
+- Longitudinal channel slope (m/m)
+
+Channel slope was calculated as:
+
+$$
+S_i = \frac{Z_{up,i}-Z_{down,i}}{L_i}
+$$
+
+where:
+
+- $S_i$ is the slope of reach $i$.
+- $Z_{up,i}$ is the upstream elevation in meters.
+- $Z_{down,i}$ is the downstream elevation in meters.
+- $L_i$ is the reach length in meters.
+
+Quality-control procedures were applied to identify duplicate reach identifiers, missing elevation values, invalid slopes, and disconnected stream reaches.
+
+One invalid slope value of -9999 was converted to a missing value. Zero-slope reaches were retained because the routing model was based on stream length rather than slope-dependent velocity.
+
+## Precipitation and discharge preparation
+
+Hourly cumulative precipitation records were obtained from the California Data Exchange Center (CDEC) Venado station. Observed discharge records were obtained from USGS streamgage 11467510 at 15-minute intervals.
+
+Cumulative precipitation measurements were converted into hourly precipitation increments. Precipitation timestamps were interpreted using fixed Pacific Standard Time and converted to Coordinated Universal Time (UTC) to synchronize the precipitation and discharge datasets.
+
+Quality-control procedures included checking for duplicate timestamps, missing observations, invalid cumulative precipitation changes, and temporal gaps.
+
+Two missing hourly precipitation increments within the selected storm were recovered as zero rainfall after confirming that the cumulative precipitation counter did not change across the missing interval.
+
+## Storm event selection
+
+Historical precipitation events were identified using a minimum dry separation period of 24 hours.
+
+The January 2–16, 2023, precipitation event was selected from the previous historical storm analysis because it had the largest recorded precipitation total among the identified events.
+
+The event contained 26.55 inches of precipitation. Observed discharge was analyzed through January 17, 2023, to include an additional 24-hour recession period.
+
+A representative 48-hour interval within the larger event was selected for the final animation to emphasize the relationship between precipitation, downstream pulse propagation, and observed discharge.
+
+## Runoff ratio and effective precipitation
+
+Direct runoff was estimated using straight-line baseflow separation of the observed discharge hydrograph.
+
+The event runoff ratio was calculated as:
+
+$$
+C = \frac{V_{direct}}{V_{precip}}
+$$
+
+where:
+
+- $C$ is the dimensionless event runoff ratio.
+- $V_{direct}$ is the estimated direct runoff volume.
+- $V_{precip}$ is the estimated precipitation volume over the watershed.
+
+The calculated runoff ratio for the selected event was approximately 0.4337, or 43.37%.
+
+Hourly effective precipitation was estimated using:
+
+$$
+P_{eff}(t) = C \times P(t)
+$$
+
+where:
+
+- $P_{eff}(t)$ is estimated effective precipitation at time $t$.
+- $P(t)$ is observed hourly precipitation.
+- $C$ is the full-event runoff ratio.
+
+Precipitation was converted from inches to millimeters for the final visualization.
+
+This approach assumes that a constant fraction of observed precipitation contributes to direct runoff throughout the event.
+
+## Stream network connectivity
+
+The synthetic stream network was represented as a directed graph using the igraph package in R.
+
+Individual stream reaches were represented as edges, while upstream and downstream reach endpoints were represented as nodes.
+
+Network validation included:
+
+- Identification of the terminal watershed outlet.
+- Detection of duplicate reach identifiers.
+- Detection of circular flow paths.
+- Identification of disconnected network components.
+- Verification of downstream connectivity.
+- Verification that all reaches drain toward the terminal outlet.
+
+Connected downstream distances were calculated using individual stream reach lengths as graph edge weights.
+
+## Length-based travel-time model
+
+A simplified one-dimensional routing model was developed using an assumed constant effective routing velocity of 2 m/s.
+
+Individual reach travel time was calculated as:
+
+$$
+T_i = \frac{L_i}{3600v}
+$$
+
+where:
+
+- $T_i$ is the reach travel time in hours.
+- $L_i$ is the reach length in meters.
+- $v$ is the assumed routing velocity in meters per second.
+- 3600 converts seconds to hours.
+
+Remaining travel time from each reach midpoint to the watershed outlet was calculated using its connected downstream flow-path distance:
+
+$$
+T_{out,i} = \frac{D_i}{3600v}
+$$
+
+where $D_i$ represents the connected downstream distance from the reach midpoint to the watershed outlet.
+
+To illustrate downstream propagation, a relative pulse delay was assigned to each reach:
+
+$$
+\tau_i = T_{max} - T_{out,i}
+$$
+
+where $T_{max}$ is the maximum modeled travel time within the watershed.
+
+The modeled precipitation signal for each reach was then calculated as:
+
+$$
+I_i(t) = P_{eff}(t-\tau_i)
+$$
+
+Pulse delays were rounded to the nearest hour to match the temporal resolution of the precipitation data.
+
+This formulation produces an illustrative precipitation signal that progresses from reaches farther upstream toward the watershed outlet. It does not calculate accumulated discharge or conserve water volume through individual stream reaches.
+
+## Storm pulse visualization
+
+The final visualization was developed in RStudio using sf, ggplot2, patchwork, and av.
+
+The animation integrates three synchronized components:
+
+- A spatial representation of modeled storm pulse propagation.
+- Hourly observed and estimated effective precipitation.
+- Observed discharge at the USGS streamgage.
+
+Stream line thickness represents Strahler stream order, while a sequential blue color scale represents modeled lagged effective precipitation intensity.
+
+Inactive reaches are displayed in gray. Orange precipitation bars and a green discharge hydrograph provide contrasting hydrological context.
+
+The final animation contains 49 hourly states covering a 48-hour period. Frames were encoded into an MP4 video at two frames per second, resulting in a playback duration of approximately 24.5 seconds.
+
+# Results
+
+## Historical storm event selection
+
+The historical precipitation and discharge analysis identified
+587 precipitation events within the available observation
+record.
+
+The January 2023 event was selected for the storm pulse
+visualization because it had the largest precipitation
+total among the identified events and satisfied the
+previous analysis reliability criteria.
+
+| Rank | Event onset | Total precipitation (in) | Peak discharge (cfs) |
+|---:|---|---:|---:|
+| 1 | January 2, 2023 | 26.55 | 19,400 |
+| 2 | February 2, 2017 | 25.66 | 19,100 |
+| 3 | November 20, 2024 | 24.00 | 16,600 |
+| 4 | January 7, 2017 | 21.96 | 21,300 |
+| 5 | February 25, 2019 | 21.48 | 35,700 |
+
+: Five largest precipitation events ranked by total rainfall. {#tbl-top-events}
+
+Although the January 2023 event had the largest
+precipitation total, it did not produce the largest
+observed discharge among the five events. This illustrates
+that total precipitation alone does not determine peak
+stream discharge.
+
+## Selected storm characteristics
+
+The selected precipitation event began on January 2,
+2023, at 21:00 UTC and ended on January 16, 2023,
+at 09:00 UTC.
+
+Discharge observations were retained through January 17,
+2023, at 09:00 UTC to include the recession period.
+
+| Hydrological characteristic | Result |
+|---|---:|
+| Precipitation duration | 324 hours |
+| Total precipitation | 26.55 in |
+| Total precipitation | 674.37 mm |
+| Peak hourly precipitation | 18.80 mm/hr |
+| Peak observed discharge | 19,400 cfs |
+| Peak observed discharge | 549.35 m³/s |
+| Event runoff ratio | 0.4337 |
+| Estimated direct runoff percentage | 43.37% |
+| Total effective precipitation | 292.51 mm |
+| Peak effective precipitation | 8.15 mm/hr |
+| Signed peak-to-peak lag | -96.75 hours |
+| Missing hourly rainfall values after correction | 0 |
+| Missing discharge values | 0 |
+
+: Hydrological characteristics of the January 2023 precipitation event. {#tbl-storm-metrics}
+
+The negative peak-to-peak lag indicates that the largest
+observed discharge peak occurred before the largest
+hourly precipitation peak within the multi-pulse storm.
+
+This value should not be interpreted as a negative
+physical travel time. Instead, it reflects the timing
+of different precipitation and discharge peaks within
+a prolonged storm event.
+
+![Observed hourly precipitation, estimated effective precipitation, and observed stream discharge during the full January 2023 event.](../Outputs/Gualala_Storm_Hydrology.png){#fig-storm-hydrology width=100%}
+
+## Stream network characteristics
+
+The DEM-derived synthetic stream network contained
+18,236 individual stream reaches with a combined
+length of approximately 2,775.93 km.
+
+Stream reach lengths varied considerably, reflecting
+the branching structure and spatial complexity of
+the watershed drainage network.
+
+| Reach length statistic | Length (m) |
+|---|---:|
+| Minimum | 0.89 |
+| First quartile | 59.73 |
+| Median | 119.35 |
+| Mean | 152.22 |
+| Third quartile | 207.75 |
+| Maximum | 1,146.44 |
+
+: Descriptive statistics for individual stream reach lengths. {#tbl-reach-length}
+
+## Strahler stream order
+
+The synthetic stream network contained seven Strahler
+stream orders. First-order streams represented
+approximately half of all individual reaches.
+
+| Strahler order | Number of reaches |
+|---:|---:|
+| 1 | 9,124 |
+| 2 | 3,992 |
+| 3 | 2,237 |
+| 4 | 1,049 |
+| 5 | 682 |
+| 6 | 686 |
+| 7 | 466 |
+| **Total** | **18,236** |
+
+: Distribution of stream reaches by Strahler order. {#tbl-stream-order}
+
+The dominance of lower-order reaches reflects the
+branching structure of the synthetic drainage network.
+
+Higher-order reaches represent progressively larger
+connected drainage pathways toward the watershed outlet.
+
+## Stream reach slope
+
+Channel slopes were summarized after removing one
+invalid slope value coded as -9999.
+
+The cleaned dataset retained 18,235 valid slope
+observations, including 494 zero-slope reaches.
+
+| Slope statistic | Slope (m/m) |
+|---|---:|
+| Minimum | 0.00000 |
+| First quartile | 0.06692 |
+| Median | 0.19152 |
+| Mean | 0.19589 |
+| Third quartile | 0.29866 |
+| Maximum | 1.14434 |
+| Zero-slope reaches | 494 |
+| Missing slope values | 1 |
+
+: Descriptive statistics for stream reach slope. {#tbl-stream-slope}
+
+The slope distribution indicates substantial variation
+in longitudinal channel gradients across the watershed.
+
+Zero-slope reaches were retained in the routing analysis
+because travel times were determined using connected
+stream lengths and a constant assumed routing velocity.
+
+
+## Visualization of stream reach characteristics
+
+The distributions of reach length, Strahler stream
+order, and channel slope provide additional insight
+into the geomorphological characteristics of the
+synthetic drainage network.
+
+```{r}
+#| label: setup-reach-data
+#| include: false
+
+library(readr)
+library(dplyr)
+library(ggplot2)
+library(scales)
+
+report_reaches <- read_csv(
+  "../Outputs/Final_Stream_Routing_Attributes.csv",
+  show_col_types = FALSE
+) %>%
+  mutate(
+    Slope = na_if(Slope, -9999)
+  )
+
+stopifnot(nrow(report_reaches) == 18236)
+
+report_theme <- theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(
+      face = "bold",
+      color = "#173D5C"
+    ),
+    panel.grid.minor = element_blank(),
+    plot.caption = element_text(hjust = 0)
+  )
+```
+
+### Reach length distribution
+
+```{r}
+#| label: fig-reach-length
+#| fig-cap: "Distribution of individual stream reach lengths."
+#| fig-width: 9
+#| fig-height: 5
+
+ggplot(report_reaches, aes(x = Length_m)) +
+  geom_histogram(
+    binwidth = 25,
+    fill = "#2171B5",
+    color = "white"
+  ) +
+  geom_vline(
+    xintercept = median(report_reaches$Length_m),
+    color = "#C0392B",
+    linetype = "dashed",
+    linewidth = 0.9
+  ) +
+  scale_y_continuous(labels = comma) +
+  labs(
+    title = "Stream Reach Length Distribution",
+    subtitle = "South Fork Gualala River watershed",
+    x = "Reach length (m)",
+    y = "Number of reaches",
+    caption = "Red dashed line: median reach length."
+  ) +
+  report_theme
+```
+
+The reach length distribution is positively skewed,
+with shorter reaches occurring more frequently
+than longer reaches. The median reach length is
+119.35 m, compared with a mean of 152.22 m.
+
+### Strahler stream order distribution
+
+```{r}
+#| label: fig-stream-order
+#| fig-cap: "Number of synthetic stream reaches by Strahler order."
+#| fig-width: 9
+#| fig-height: 5
+
+order_counts <- report_reaches %>%
+  count(MAJORITY)
+
+ggplot(
+  order_counts,
+  aes(x = factor(MAJORITY), y = n)
+) +
+  geom_col(
+    fill = "#287D68",
+    width = 0.7
+  ) +
+  geom_text(
+    aes(label = comma(n)),
+    vjust = -0.5,
+    size = 3.8
+  ) +
+  scale_y_continuous(
+    labels = comma,
+    expand = expansion(mult = c(0, 0.12))
+  ) +
+  labs(
+    title = "Strahler Stream Order Distribution",
+    subtitle = "18,236 synthetic stream reaches",
+    x = "Strahler stream order",
+    y = "Number of reaches"
+  ) +
+  report_theme
+```
+
+First-order reaches account for approximately
+50% of the synthetic stream network. Lower-order
+reaches dominate the network numerically, while
+higher-order reaches represent larger connected
+drainage pathways.
+
+### Channel slope distribution
+
+```{r}
+#| label: fig-stream-slope
+#| fig-cap: "Distribution of valid longitudinal stream reach slopes."
+#| fig-width: 9
+#| fig-height: 5
+
+valid_slopes <- report_reaches %>%
+  filter(is.finite(Slope), Slope >= 0)
+
+ggplot(valid_slopes, aes(x = Slope)) +
+  geom_histogram(
+    binwidth = 0.025,
+    fill = "#C47A25",
+    color = "white"
+  ) +
+  geom_vline(
+    xintercept = median(valid_slopes$Slope),
+    color = "#C0392B",
+    linetype = "dashed",
+    linewidth = 0.9
+  ) +
+  scale_y_continuous(labels = comma) +
+  labs(
+    title = "Stream Reach Slope Distribution",
+    subtitle = "18,235 valid slope observations",
+    x = "Longitudinal channel slope (m/m)",
+    y = "Number of reaches",
+    caption = paste(
+      "Red dashed line: median slope.",
+      "One invalid observation excluded."
+    )
+  ) +
+  report_theme
+```
+
+The median longitudinal channel slope is
+approximately 0.192 m/m. The distribution
+includes 494 zero-slope reaches and substantial
+variation in channel gradients.
+
+These characteristics describe the terrain-derived
+network but were not used to assign variable
+routing velocities in the simplified travel-time
+model.
+
+## Network connectivity
+
+The directed graph contained 18,237 nodes and
+18,236 edges.
+
+Network validation confirmed that the synthetic stream
+network formed one connected, directed acyclic network
+with a single terminal outlet.
+
+| Connectivity metric | Result |
+|---|---:|
+| Network nodes | 18,237 |
+| Network edges | 18,236 |
+| Connected components | 1 |
+| Terminal reaches | 1 |
+| Outlet node identifier | 3456 |
+| Circular flow paths | None |
+| Downstream flow splits | 0 |
+| Disconnected reaches | 0 |
+| Reaches connected to outlet | 100% |
+
+: Directed stream network connectivity results. {#tbl-connectivity}
+
+All stream reaches were successfully connected to
+the terminal watershed outlet, allowing downstream
+flow-path distances to be calculated throughout
+the network.
+
+## Flow-path distances and travel times
+
+The longest connected flow path to the watershed
+outlet was approximately 65.81 km.
+
+Using an assumed effective routing velocity of
+2 m/s, the maximum modeled travel time was
+approximately 9.14 hours.
+
+| Routing characteristic | Result |
+|---|---:|
+| Total network length | 2,775.93 km |
+| Longest connected flow path | 65.81 km |
+| Mean reach midpoint distance to outlet | 37.00 km |
+| Assumed effective routing velocity | 2.00 m/s |
+| Maximum modeled travel time | 9.14 hours |
+| Mean midpoint travel time to outlet | 5.14 hours |
+| Maximum rounded pulse delay | 9 hours |
+| Reaches with invalid routing distances | 0 |
+
+: Length-based routing model results. {#tbl-routing}
+
+The calculated travel times represent theoretical
+signal propagation under a constant-velocity
+assumption rather than measured water travel times.
+
+## Modeled storm pulse propagation
+
+The final animation focuses on a 48-hour period
+between January 8 and January 10, 2023.
+
+This interval contained 4.93 inches of precipitation
+and captures the development of a major precipitation
+pulse and the associated observed discharge response.
+
+| Animation characteristic | Result |
+|---|---:|
+| Animation start (UTC) | January 8, 2023, 21:00 |
+| Animation end (UTC) | January 10, 2023, 21:00 |
+| Modeled duration | 48 hours |
+| Window precipitation | 4.93 in |
+| Peak observed discharge within window | 336.97 m³/s |
+| Hourly animation states | 49 |
+| Playback speed | 2 frames/sec |
+| Video duration | Approximately 24.5 sec |
+| Video resolution | 1920 × 1080 |
+
+: Characteristics of the selected animation window. {#tbl-animation}
+
+At the beginning of the main precipitation pulse,
+the modeled signal appeared in reaches located
+farther from the watershed outlet.
+
+As time progressed, the signal extended through
+connected downstream reaches.
+
+At 14:00 UTC on January 9, 2023, 17,884 reaches
+contained a positive modeled precipitation signal,
+representing approximately 98.1% of the network.
+
+By 15:00 UTC, all 18,236 reaches contained a
+positive modeled signal.
+
+![Representative storm pulse frame at 14:00 UTC on January 9, 2023, showing modeled effective precipitation, hourly rainfall, and observed discharge.](../Outputs/Gualala_Revised_Preview.png){#fig-storm-pulse width=100%}
+
+The visualization demonstrates the downstream
+progression imposed by the length-based routing
+model. Network activation represents positive
+modeled effective precipitation intensity and
+should not be interpreted as the measured
+presence or absence of streamflow.
+
+# Storm Pulse Animation
+
+The animation illustrates modeled storm pulse propagation
+through the synthetic stream network during a selected
+48-hour period from January 8, 2023, at 21:00 UTC to
+January 10, 2023, at 21:00 UTC.
+
+The visualization synchronizes three components:
+
+- Blue: modeled lagged effective precipitation.
+- Orange: observed and estimated effective precipitation.
+- Green: observed USGS stream discharge.
+
+The red dashed lines indicate the current simulation
+time, while the red point identifies the corresponding
+observed discharge.
+
+<video controls preload="metadata" width="100%">
+  <source src="Gualala_Final_Storm_Pulse_Slow.mp4" type="video/mp4">
+</video>
+
+The animation contains 49 hourly frames displayed at
+two frames per second. The assumed routing velocity
+is 2 m/s, with a maximum modeled travel time of
+9.14 hours.
+
+Gray stream reaches represent the absence of a modeled
+precipitation signal, not the absence of streamflow.
+
+
+# Discussion
+
+## Watershed morphology and drainage structure
+
+The synthetic stream network illustrates the complex
+branching structure of the South Fork Gualala River
+watershed. The predominance of first-order reaches
+reflects the extensive network of smaller drainage
+pathways that connect to progressively higher-order
+channels.
+
+The right-skewed reach length distribution indicates
+that shorter stream segments are substantially more
+common than longer segments. The variation in channel
+slope further demonstrates the heterogeneous terrain
+characteristics represented by the synthetic network.
+
+Together, these characteristics provide a spatial
+framework for examining downstream storm pulse
+propagation.
+
+The complete connectivity of the directed stream
+network was particularly important for the routing
+analysis. All 18,236 reaches were connected to a
+single terminal outlet, allowing continuous downstream
+flow-path distances to be calculated without
+disconnected drainage components.
+
+## Hydrological response to the January 2023 storm
+
+The January 2023 precipitation event was the largest
+event identified in the historical precipitation
+analysis, with a total rainfall depth of 26.55 inches.
+
+The estimated runoff ratio of 43.37% indicates that
+approximately 43% of the estimated precipitation
+volume was represented by direct runoff under the
+adopted baseflow separation methodology.
+
+The remaining precipitation volume cannot be assigned
+to individual hydrological processes from this analysis
+alone. Potential processes include infiltration,
+subsurface storage, interception, evapotranspiration,
+and delayed drainage.
+
+The observed discharge hydrograph contains multiple
+peaks, demonstrating that the selected event was a
+prolonged, multi-pulse precipitation event rather than
+a single isolated rainfall burst.
+
+The negative full-event peak-to-peak lag illustrates
+the limitations of using a single rainfall maximum
+and discharge maximum to characterize the response
+of a complex storm.
+
+## Interpretation of the storm pulse animation
+
+The synchronized animation provides a spatial and
+temporal representation of the relationship between
+effective precipitation, connected stream distances,
+and observed discharge.
+
+The modeled precipitation signal appears first in
+reaches with greater remaining flow-path distances
+and subsequently progresses toward the watershed
+outlet.
+
+During the main precipitation pulse on January 9,
+2023, modeled network activation increased from a
+small proportion of the network to all 18,236
+stream reaches.
+
+This progression is a consequence of the imposed
+length-based routing delays. It illustrates how
+network connectivity and flow-path distance can be
+used to organize the timing of a downstream signal.
+
+The observed discharge hydrograph provides an
+independent observational reference for the timing
+of the watershed response. However, the modeled
+precipitation signal is not a prediction of discharge
+and was not quantitatively calibrated against the
+observed hydrograph.
+
+## Value of integrating GIS and hydrological analysis
+
+The integration of ArcGIS Pro and RStudio allowed
+terrain-derived spatial information to be combined
+with historical hydrological observations.
+
+ArcGIS Pro provided the spatial foundation through
+watershed delineation, stream extraction, and reach
+characterization. RStudio provided the computational
+framework for data quality control, graph-based
+network analysis, travel-time calculations, and
+scientific visualization.
+
+The resulting workflow demonstrates how GIS,
+hydrological observations, and reproducible
+programming can be combined to communicate
+watershed-scale processes.
+
+# Assumptions and Limitations
+
+## Constant routing velocity
+
+The routing model assumes a spatially and temporally
+constant effective velocity of 2 m/s.
+
+Actual streamflow velocities vary with channel
+geometry, slope, roughness, discharge, and hydraulic
+conditions.
+
+The assumed velocity was selected as an illustrative
+model parameter and was not calibrated using measured
+stream velocities.
+
+Consequently, the maximum modeled travel time of
+9.14 hours should be interpreted as a theoretical
+estimate under the selected velocity assumption.
+
+## Spatial representation of precipitation
+
+Hourly precipitation observations were obtained from
+the CDEC Venado precipitation station and applied as
+a common precipitation forcing for the watershed.
+
+This approach does not represent spatial variations
+in rainfall intensity associated with elevation,
+storm movement, or local atmospheric conditions.
+
+The apparent spatial progression of the modeled
+pulse is therefore generated by the routing model,
+not by observed spatial movement of precipitation
+across the watershed.
+
+## Constant event runoff ratio
+
+Effective precipitation was estimated using a single
+runoff ratio calculated for the complete January 2023
+storm event.
+
+Actual runoff generation may vary throughout a storm
+as antecedent moisture conditions, infiltration
+capacity, and watershed storage change.
+
+Applying a constant runoff ratio simplifies these
+processes and does not explicitly represent their
+temporal variability.
+
+The runoff ratio displayed in the animation applies
+to the full precipitation event rather than being
+independently calculated for the selected 48-hour
+animation window.
+
+## Synthetic stream network uncertainty
+
+The stream network was derived from digital elevation
+model data rather than a complete field survey of
+actual stream channels.
+
+DEM resolution, terrain preprocessing, flow
+accumulation thresholds, and stream segmentation
+influence the resulting network geometry and
+calculated reach characteristics.
+
+The presence of 494 zero-slope reaches and one
+invalid slope observation illustrates potential
+limitations associated with terrain-derived
+elevation measurements.
+
+These slope observations did not prevent routing
+because the model used stream length rather than
+slope-dependent velocity.
+
+## Temporal resolution
+
+The precipitation forcing and animation were
+represented at hourly intervals.
+
+Although discharge observations were available at
+15-minute intervals, modeled routing delays were
+rounded to the nearest hour for synchronization
+with the precipitation data.
+
+Sub-hourly propagation and short-duration
+hydrological processes were therefore not explicitly
+represented.
+
+## Simplified one-dimensional routing
+
+The model represents a lagged effective precipitation
+signal rather than a physically based hydraulic
+simulation.
+
+It does not explicitly calculate:
+
+- Contributing-area-weighted runoff accumulation.
+- Conservation of water volume at stream junctions.
+- Channel storage and attenuation.
+- Groundwater and baseflow contributions.
+- Variable channel velocities.
+- Water depth or flood inundation.
+- Predicted discharge at individual stream reaches.
+
+Gray stream reaches in the animation indicate the
+absence of a positive modeled precipitation signal.
+They do not indicate that the corresponding stream
+channels are dry.
+
+## Selected animation window
+
+The complete January 2023 precipitation event
+extended over approximately 13.5 days.
+
+The final animation focuses on a representative
+48-hour interval to improve visual interpretation
+of the modeled pulse and observed discharge response.
+
+The animation does not display every precipitation
+pulse or the complete recession of the full storm.
+
+# Conclusion
+
+This project integrated geographic information
+systems, historical hydrological observations,
+and reproducible R programming to investigate
+storm pulse propagation through the South Fork
+Gualala River watershed.
+
+The January 2023 precipitation event contained
+26.55 inches of rainfall and produced a peak
+observed discharge of 19,400 cubic feet per second.
+The estimated event runoff ratio was 43.37%.
+
+The synthetic stream network contained 18,236
+individual reaches with a combined length of
+approximately 2,775.93 km. Network validation
+confirmed that all reaches were connected to
+a single terminal watershed outlet.
+
+The longest connected flow path was approximately
+65.81 km. Under an assumed effective routing
+velocity of 2 m/s, the maximum modeled travel
+time was approximately 9.14 hours.
+
+The final animation successfully integrates
+modeled storm pulse propagation, hourly
+precipitation, and observed discharge within
+a synchronized spatial and temporal visualization.
+
+Although the model does not provide a calibrated
+prediction of streamflow, it demonstrates the
+utility of connected stream networks and simplified
+travel-time calculations for illustrating
+downstream hydrological signal propagation.
+
+Future improvements could incorporate spatially
+distributed precipitation, contributing-area
+weighting, variable routing velocities, channel
+storage, and quantitative calibration against
+observed discharge.
+
+The project provides a foundation for more
+advanced watershed-scale hydrological modeling
+while demonstrating the integration of GIS,
+scientific programming, and reproducible research
+communication.
+
+# Reproducibility and Data Availability
+
+The analytical workflow was developed using ArcGIS
+Pro, RStudio, R, and Quarto.
+
+The R-based workflow includes hydrological data
+preparation, stream network quality control,
+graph-based connectivity analysis, downstream
+distance calculations, travel-time modeling,
+and synchronized animation generation.
+
+The final project is intended for publication
+through GitHub and permanent archival through
+Zenodo.
+
+Repository links, archival information, and
+reproduction instructions will be added following
+final project verification and publication.
+
+## Computational environment
+
+The R-based analysis and scientific visualization
+were developed on an Apple Silicon Mac running
+macOS Sonoma 14.4.
+
+| Software or R package | Version |
+|---|---|
+| R | 4.5.2 |
+| Quarto | 1.8.25 |
+| sf | 1.1-0 |
+| terra | 1.9-11 |
+| tidyverse | 2.0.0 |
+| dplyr | 1.2.1 |
+| readr | 2.2.0 |
+| ggplot2 | 4.0.3 |
+| lubridate | 1.9.5 |
+| igraph | 2.3.4 |
+| patchwork | 1.3.2 |
+| scales | 1.4.0 |
+| av | 0.9.6 |
+
+: Software environment used for the R-based analysis.
+
+## Analytical scripts
+
+The project is organized into six R scripts
+representing successive stages of the analytical
+workflow.
+
+| Script | Purpose |
+|---|---|
+| `01_GIS_Data_Preparation.R` | Spatial data preparation and quality control |
+| `02_Hydrology_Data_Preparation.R` | Precipitation, discharge, and effective precipitation |
+| `03_Stream_Pulse_Routing.R` | Network connectivity and travel-time calculations |
+| `04_Storm_Pulse_Visualization.R` | Spatial and hydrological visualization |
+| `05_Storm_Pulse_Animation.R` | Initial animation development and testing |
+| `06_Final_Storm_Pulse_Animation.R` | Revised final storm pulse animation |
+
+The workflow uses relative project paths to
+facilitate reproduction of the analysis on
+other computers. The exported GIS datasets
+provide the spatial inputs for the R-based
+routing and visualization workflow.
+
+The Quarto source document integrates scientific
+documentation, existing spatial figures, executable
+R code, statistical graphics, and the final
+storm pulse animation.
+
+# References
+
+## Hydrological and geospatial data sources
+
+U.S. Geological Survey (USGS). (n.d.). National Water Information System: South Fork Gualala River near Annapolis, California, streamgage 11467510. Historical stream discharge observations.
+
+<https://waterdata.usgs.gov/monitoring-location/11467510/>
+
+California Department of Water Resources (DWR). (n.d.). California Data Exchange Center (CDEC): Venado (VEN) precipitation station, hourly precipitation observations, sensor 16.
+
+<https://cdec.water.ca.gov/>
+
+U.S. Geological Survey (USGS). (n.d.). The National Map: Elevation data resources.
+
+<https://www.usgs.gov/programs/national-geospatial-program/national-map>
+
+## Scientific software and computational tools
+
+Esri. (n.d.). *ArcGIS Pro*. Geographic information system software.
+
+<https://www.esri.com/en-us/arcgis/products/arcgis-pro/overview>
+
+Posit Software, PBC. (n.d.). *RStudio IDE*.
+
+<https://posit.co/products/open-source/rstudio/>
+
+Posit Software, PBC. (n.d.). *Quarto: An open-source scientific and technical publishing system*.
+
+<https://quarto.org/>
+
+R Core Team. (2025). *R: A language and environment for statistical computing*. R Foundation for Statistical Computing, Vienna, Austria.
+
+<https://www.R-project.org/>
+
+## R packages and analytical libraries
+
+Pebesma, E. (2018). Simple features for R: Standardized support for spatial vector data. *The R Journal, 10*(1), 439–446.
+
+<https://doi.org/10.32614/RJ-2018-009>
+
+Pebesma, E., & Bivand, R. (2023). *Spatial data science: With applications in R*. Chapman and Hall/CRC.
+
+<https://doi.org/10.1201/9780429459016>
+
+Hijmans, R., Brown, A., & Barbosa, M. (2026). *terra: Spatial data analysis*. R package version 1.9-11.
+
+<https://doi.org/10.32614/CRAN.package.terra>
+
+Wickham, H., et al. (2019). Welcome to the tidyverse. *Journal of Open Source Software, 4*(43), 1686.
+
+<https://doi.org/10.21105/joss.01686>
+
+Wickham, H. (2016). *ggplot2: Elegant graphics for data analysis*. Springer-Verlag New York.
+
+<https://ggplot2.tidyverse.org/>
+
+Csárdi, G., & Nepusz, T. (2006). The igraph software package for complex network research. *InterJournal, Complex Systems*, 1695.
+
+<https://igraph.org/>
+
+Antonov, M., et al. (2023). igraph enables fast and robust network analysis across programming languages. *arXiv preprint arXiv:2311.10260*.
+
+<https://doi.org/10.48550/arXiv.2311.10260>
+
+Csárdi, G., et al. (2026). *igraph: Network analysis and visualization in R*. R package version 2.3.4.
+
+<https://doi.org/10.5281/zenodo.7682609>
+
+Grolemund, G., & Wickham, H. (2011). Dates and times made easy with lubridate. *Journal of Statistical Software, 40*(3), 1–25.
+
+<https://www.jstatsoft.org/v40/i03/>
+
+Pedersen, T. L. (2025). *patchwork: The composer of plots*. R package version 1.3.2.
+
+<https://doi.org/10.32614/CRAN.package.patchwork>
+
+Ooms, J. (2025). *av: Working with audio and video in R*. R package version 0.9.6.
+
+<https://doi.org/10.32614/CRAN.package.av>
