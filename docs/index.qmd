@@ -995,13 +995,18 @@ graph-based connectivity analysis, downstream
 distance calculations, travel-time modeling,
 and synchronized animation generation.
 
-The final project is intended for publication
-through GitHub and permanent archival through
-Zenodo.
+The final project is publicly available through GitHub and
+permanently archived through Zenodo as version v1.0.0.
 
-Repository links, archival information, and
-reproduction instructions will be added following
-final project verification and publication.
+- [GitHub Research Repository](https://github.com/morganzamora/South_Gualala_Storm_Pulse)
+- [Zenodo Permanent Archive](https://doi.org/10.5281/zenodo.25070460)
+- [Professional GIS Portfolio](https://sites.google.com/view/morgan-zamora-portfolio)
+
+**Digital Object Identifier (DOI):** 10.5281/zenodo.25070460
+
+The archived scientific report and animation were successfully
+downloaded and tested. Full independent reproduction of the
+analytical workflow has not yet been verified.
 
 ## Computational environment
 
