@@ -99,10 +99,12 @@ Full independent workflow verification is pending.
 
 ## Project Links
 
-- Scientific report: forthcoming
-- Final animation: forthcoming
-- Zenodo permanent archive and DOI: forthcoming
+- [Scientific Report](https://morganzamora.github.io/South_Gualala_Storm_Pulse/)
+- [Final Storm Pulse Animation](https://morganzamora.github.io/South_Gualala_Storm_Pulse/Gualala_Final_Storm_Pulse_Slow.mp4)
+- [Zenodo Permanent Archive and DOI](https://doi.org/10.5281/zenodo.25070460)
 - [Professional GIS Portfolio](https://sites.google.com/view/morgan-zamora-portfolio)
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25070460.svg)](https://doi.org/10.5281/zenodo.25070460)
 
 ## Assumptions and Limitations
 
