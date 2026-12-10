@@ -1,0 +1,2 @@
+candidate_events,analyzed_events,excluded_events,mean_runoff_ratio,mean_runoff_percent,mean_lag_minutes,mean_lag_hours,median_runoff_ratio,negative_lags,ratios_above_one
+605,508,97,0.0674603724094917,6.746037240949169,802.9724409448813,13.382874015748023,0.012485795852645885,96,0

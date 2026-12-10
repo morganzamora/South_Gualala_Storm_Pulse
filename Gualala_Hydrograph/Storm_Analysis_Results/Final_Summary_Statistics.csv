@@ -1,0 +1,2 @@
+identified_events,reliable_runoff_ratios,reliable_lag_times,mean_runoff_ratio,mean_runoff_percent,median_runoff_ratio,mean_signed_lag_minutes,mean_signed_lag_hours,negative_lags,zero_lags,positive_lags,runoff_ratios_above_one
+587,548,544,0.07139388349253112,7.139388349253112,0.01320348631616831,825.9650735294109,13.766084558823515,102,3,439,0
