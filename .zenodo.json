@@ -1,0 +1,25 @@
+{
+  "title": "Storm Pulse Routing in the South Fork Gualala River Watershed",
+  "creators": [
+    {
+      "name": "Zamora, Morgan",
+      "affiliation": "San Diego State University, Department of Geography"
+    }
+  ],
+  "description": "A reproducible GIS and hydrological analysis of the January 2023 storm event in the South Fork Gualala River watershed. This GEOG 576 final project integrates synthetic stream network analysis, effective precipitation, length-based travel-time modeling, synchronized storm pulse animation, and Quarto scientific documentation. The routing model is illustrative rather than a calibrated hydraulic simulation. Original R code is licensed under MIT. Original report and animation materials are licensed under CC BY 4.0. Third-party datasets retain their original source terms. See LICENSING.md for details.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "keywords": [
+    "GIS",
+    "Hydrology",
+    "South Fork Gualala River",
+    "Watershed Analysis",
+    "Storm Pulse Routing",
+    "ArcGIS Pro",
+    "R",
+    "Quarto",
+    "Stream Network",
+    "Scientific Visualization"
+  ]
+}
