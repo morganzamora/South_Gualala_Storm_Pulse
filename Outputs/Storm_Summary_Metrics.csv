@@ -1,0 +1,2 @@
+event_id,start_UTC,rainfall_end_UTC,response_end_UTC,rainfall_duration_hours,total_rain_in,total_rain_mm,runoff_ratio,runoff_percent,effective_rain_in,effective_rain_mm,peak_rain_mm_hr,peak_effective_rain_mm_hr,peak_Q_cfs,peak_Q_m3s,observed_signed_lag_hours
+463,2023-01-02T21:00:00Z,2023-01-16T09:00:00Z,2023-01-17T09:00:00Z,324,26.55,674.3700000000007,0.4337468679476633,43.37468679476633,11.51597934401047,292.505875337866,18.796,8.15270612994428,19400,549.3468238848,-96.75

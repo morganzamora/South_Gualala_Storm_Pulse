@@ -1,0 +1,2 @@
+number_of_reaches,outlet_node,total_network_length_km,longest_flow_path_km,assumed_velocity_ms,maximum_travel_hours,mean_midpoint_travel_hours,minimum_pulse_delay_hours,maximum_pulse_delay_hours,maximum_hourly_delay,missing_slopes,zero_slopes
+18236,3456,2775.924518361147,65.80933288376656,2,9.140185122745356,5.139193364267462,0.008796862629164792,9.127399697397092,9,1,494
